@@ -1,6 +1,8 @@
-# Hello Clay
+# New Tracker
 
-A minimal macOS hello-world using Clay 0.14, SDL2, and the GLES3 renderer copied from `~/workspace/bowling/clayton/clay_renderer_gles3.h` into `src/clay_renderer_gles3.h`.
+A minimal macOS tracker UI prototype using Clay 0.14, SDL2, and the GLES3 renderer copied from `~/workspace/bowling/clayton/clay_renderer_gles3.h` into `src/clay_renderer_gles3.h`.
+
+The screen is split in half: a static hood with pattern/BPM/octave/cursor chips, and a wide note grid below it that scrolls both vertically and horizontally. The grid uses bowling-style unit frames: fixed-width track cells with note and effect sub-boxes, rather than text-character columns.
 
 Third-party code is vendored under `third_party/`, following the same layout style as `~/workspace/turbo-tracker`: app code in `src/`, vendored libraries in `third_party/<library>/`, and build outputs under `build/macos/`.
 
@@ -17,7 +19,7 @@ make native
 ./build/macos/bin/hello-clay
 ```
 
-Press Esc or close the window to quit.
+Press Esc or close the window to quit. Arrow keys move the grid cursor, Page Up/Page Down jump by 16 rows, Home/End jump to the first/last row, dragging scrolls the grid in both directions, the mouse wheel scrolls vertically, and Shift+wheel scrolls sideways.
 
 ## Requirements
 
