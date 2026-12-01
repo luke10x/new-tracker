@@ -32,7 +32,7 @@ cd ../emsdk && source ./emsdk_env.sh && cd -
 make -f Makefile.emscripten test
 ```
 
-Then open `http://localhost:8000`. The build also produces `build/emscripten/new-tracker.zip`.
+Then open `http://localhost:8000`. Like turbo-tracker, the landing page is a catalog: `catalog/navigation.xml` defines the sidebar navigation, `catalog/index.html` renders it, and examples load into the frame from `app.html`. The build also produces `build/emscripten/new-tracker.zip`.
 
 ## Requirements
 

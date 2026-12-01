@@ -1,0 +1,13 @@
+<root>
+  <node title="Examples">
+    <node title="Pattern grid prototype" href="./app.html"
+          source="./README.md" />
+    <node title="Layout, sizing, and hover" href="./examples/layout-hover.html"
+          source="./examples/layout-hover/README.md" />
+    <node title="Scrolling and floating" href="./examples/scrolling-floating.html"
+          source="./examples/scrolling-floating/README.md" />
+  </node>
+  <node title="Project">
+    <node title="README" href="./README.md" />
+  </node>
+</root>

@@ -22,6 +22,7 @@ CXXFLAGS += -Wno-reorder-init-list
 CXXFLAGS += $(OPTFLAGS) $(LTOFLAGS)
 CXXFLAGS += -Ithird_party/clay
 CXXFLAGS += -Ithird_party/stb
+CXXFLAGS += -Isrc
 
 # Web heap policy (same as bowling): prefer a preallocated heap instead of
 # runtime growth. Tune EM_INITIAL_MEMORY_MB if startup allocations change.
@@ -40,11 +41,28 @@ LDLIBS += $(EM_ASSERTIONS)
 LDLIBS += --embed-file $(PWD)/assets/files/Roboto-Regular.ttf@/fonts/Roboto-Regular.ttf
 LDLIBS += --shell-file $(PWD)/wasm/shell.html
 
-main:
+EXAMPLE_SOURCES := $(wildcard examples/*/main.cpp)
+EXAMPLE_OUTPUTS := $(patsubst examples/%/main.cpp,build/emscripten/www/examples/%.html,$(EXAMPLE_SOURCES))
+
+build/emscripten/www/examples/%.html: examples/%/main.cpp Makefile.emscripten wasm/shell.html assets/files/Roboto-Regular.ttf
+	mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(PWD)/$< $(LDFLAGS) $(LDLIBS) -o $@
+
+main: $(EXAMPLE_OUTPUTS)
 	mkdir -p build/emscripten/www
 	time $(CXX) $(CXXFLAGS) \
 		$(PWD)/src/main.cpp \
-		$(LDFLAGS) $(LDLIBS) -o build/emscripten/www/index.html
+		$(LDFLAGS) $(LDLIBS) -o build/emscripten/www/app.html
+	cp $(PWD)/catalog/index.html build/emscripten/www/index.html
+	cp $(PWD)/catalog/navigation.xml build/emscripten/www/navigation.xml
+	cp $(PWD)/catalog/components.js build/emscripten/www/components.js
+	cp $(PWD)/README.md build/emscripten/www/README.md
+	for readme in examples/*/README.md; do \
+		[ -f "$$readme" ] || continue; \
+		name=$$(basename $$(dirname "$$readme")); \
+		mkdir -p "build/emscripten/www/examples/$$name"; \
+		cp "$$readme" "build/emscripten/www/examples/$$name/README.md"; \
+	done
 	(cd "$(PWD)/build/emscripten/www" && zip -r ../new-tracker.zip .)
 
 test:

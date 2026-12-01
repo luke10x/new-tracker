@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tracker Catalog</title>
+  <script src="./components.js" type="module"></script>
+  <style>
+    html, body { height: 100%; margin: 0; background: #12141b; }
+    .catalog { display: flex; height: 100%; }
+    .sidebar { box-sizing: border-box; flex: 0 0 240px; min-height: 0; display: flex; flex-direction: column; background: #1b1e29; color: #dfe3ee; font: 14px system-ui, sans-serif; border-right: 1px solid #343a4d; }
+    #navigation { display: block; flex: 1; min-height: 0; overflow: auto; padding: 16px; }
+    #navigation h1 { font-size: 18px; margin-top: 0; }
+    #navigation ul { padding-left: 20px; }
+    #navigation a { color: #aeb8d4; text-decoration: none; }
+    #navigation a:hover { color: #ffffff; text-decoration: underline; }
+    #navigation .source { color: #7d869e; font-size: 12px; margin-left: 4px; }
+    #example { border: 0; flex: 1; height: 100%; min-width: 0; background: #12141b; }
+  </style>
+</head>
+<body>
+  <div class="catalog">
+    <aside class="sidebar">
+    <xml-ajax id="navigation" src="./navigation.xml">
+      <script type="text/xml">
+        <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+          <xsl:template match="root">
+            <h1>New Tracker</h1>
+            <ul><xsl:apply-templates select="node" /></ul>
+          </xsl:template>
+          <xsl:template match="node[not(@href)]">
+            <li><xsl:value-of select="@title" /><ul><xsl:apply-templates select="node" /></ul></li>
+          </xsl:template>
+          <xsl:template match="node[@href]">
+            <li>
+              <a target="example" href="{@href}"><xsl:value-of select="@title" /></a>
+              <xsl:if test="@source">
+                <a class="source" target="example" href="{@source}">(guide)</a>
+              </xsl:if>
+            </li>
+          </xsl:template>
+        </xsl:stylesheet>
+      </script>
+    </xml-ajax>
+    </aside>
+    <iframe name="example" id="example"
+      src="./app.html"
+      title="New Tracker example"></iframe>
+  </div>
+  <script>
+    const navigation = document.getElementById('navigation');
+    const iframe = document.getElementById('example');
+    navigation.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (link) history.replaceState({}, '', `#${link.getAttribute('href')}`);
+    });
+    const initialHref = location.hash.slice(1);
+    if (initialHref) iframe.src = initialHref;
+  </script>
+</body>
+</html>
