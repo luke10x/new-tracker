@@ -1,6 +1,13 @@
 #pragma once
 
-#if defined(__APPLE__)
+#if defined(__EMSCRIPTEN__)
+#include <GLES3/gl3.h>
+#include <GLES2/gl2ext.h>
+
+#define GLSL_VERSION "#version 300 es"
+
+#include <SDL.h>
+#elif defined(__APPLE__)
 #include <TargetConditionals.h>
 
 #if TARGET_OS_MAC
@@ -12,8 +19,8 @@
 
 #include <SDL.h>
 #else
-#error "This hello-world currently targets macOS."
+#error "This app currently targets macOS and Emscripten."
 #endif
 #else
-#error "This hello-world currently targets macOS."
+#error "This app currently targets macOS and Emscripten."
 #endif

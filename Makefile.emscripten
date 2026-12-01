@@ -1,0 +1,57 @@
+# vim: set tabstop=4 shiftwidth=4 expandtab noexpandtab:
+# Emscripten build, following ../bowling/Makefile.emscripten conventions:
+# em++ with the SDL2 port, WebGL2, a preallocated heap, EM_CACHE kept in
+# the build tree, a custom shell page, and output in build/emscripten/www.
+
+BUILD ?= release
+
+ifeq ($(BUILD),debug)
+	OPTFLAGS := -O0 -g3
+	LTOFLAGS :=
+	EM_ASSERTIONS := -s ASSERTIONS=1
+else
+	OPTFLAGS := -O3
+	LTOFLAGS := -flto
+	EM_ASSERTIONS := -s ASSERTIONS=0
+endif
+
+CXX = em++
+
+CXXFLAGS = -std=c++20
+CXXFLAGS += -Wno-reorder-init-list
+CXXFLAGS += $(OPTFLAGS) $(LTOFLAGS)
+CXXFLAGS += -Ithird_party/clay
+CXXFLAGS += -Ithird_party/stb
+
+# Web heap policy (same as bowling): prefer a preallocated heap instead of
+# runtime growth. Tune EM_INITIAL_MEMORY_MB if startup allocations change.
+EM_INITIAL_MEMORY_MB ?= 64
+EM_INITIAL_MEMORY_BYTES := $(shell expr $(EM_INITIAL_MEMORY_MB) \* 1024 \* 1024)
+
+# Emscripten writes to its cache during link; keep it in the build folder.
+EM_CACHE_DIR=$(PWD)/build/emscripten/em_cache
+export EM_CACHE=$(EM_CACHE_DIR)
+
+LDLIBS += -s USE_SDL=2
+LDLIBS += -s FULL_ES2=1 -s USE_WEBGL2=1
+LDLIBS += -s ALLOW_MEMORY_GROWTH=0 -s INITIAL_MEMORY=$(EM_INITIAL_MEMORY_BYTES) -s ABORTING_MALLOC=1 -s GL_UNSAFE_OPTS=0
+LDLIBS += -s STACK_SIZE=2048kb
+LDLIBS += $(EM_ASSERTIONS)
+LDLIBS += --embed-file $(PWD)/assets/files/Roboto-Regular.ttf@/fonts/Roboto-Regular.ttf
+LDLIBS += --shell-file $(PWD)/wasm/shell.html
+
+main:
+	mkdir -p build/emscripten/www
+	time $(CXX) $(CXXFLAGS) \
+		$(PWD)/src/main.cpp \
+		$(LDFLAGS) $(LDLIBS) -o build/emscripten/www/index.html
+	(cd "$(PWD)/build/emscripten/www" && zip -r ../new-tracker.zip .)
+
+test:
+	$(MAKE) -f Makefile.emscripten main \
+		&& (cd build/emscripten/www && python3 -mhttp.server 8000)
+
+clean:
+	rm -rf build/emscripten/www build/emscripten/new-tracker.zip
+
+.PHONY: main test clean

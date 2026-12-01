@@ -10,6 +10,11 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include <functional>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #define CLAY_IMPLEMENTATION
 #define CLAY_RENDERER_GLES3_IMPLEMENTATION
@@ -52,6 +57,10 @@ bool ReadFile(const char *path, std::vector<unsigned char> &out) {
 
 bool LoadFont(FontAtlas &font) {
     const char *paths[] = {
+#ifdef __EMSCRIPTEN__
+        "/fonts/Roboto-Regular.ttf",
+#endif
+        "assets/files/Roboto-Regular.ttf",
         "/System/Library/Fonts/Supplemental/Arial.ttf",
         "/Library/Fonts/Arial.ttf",
         "/System/Library/Fonts/Helvetica.ttc",
@@ -545,6 +554,13 @@ void BuildUi(AppState &state, int drawableW) {
     }
 }
 
+void FrameTrampoline(void *arg) {
+    auto *frame = static_cast<std::function<void()> *>(arg);
+    if (frame && *frame) {
+        (*frame)();
+    }
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -667,7 +683,7 @@ int main(int argc, char **argv) {
     float lastDragX = 0.0f;
 
     bool running = true;
-    while (running) {
+    std::function<void()> frame = [&]() {
         const Uint64 nowTicks = SDL_GetTicks64();
         const float deltaTime = std::max(0.001f, static_cast<float>(nowTicks - lastTicks) / 1000.0f);
         lastTicks = nowTicks;
@@ -781,7 +797,20 @@ int main(int argc, char **argv) {
         glClear(GL_COLOR_BUFFER_BIT);
         Gles3_Render(&renderer, commands, &font, scaleX);
         SDL_GL_SwapWindow(window);
+#ifdef __EMSCRIPTEN__
+        if (!running) {
+            emscripten_cancel_main_loop();
+        }
+#endif
+    };
+
+#ifdef __EMSCRIPTEN__
+    emscripten_set_main_loop_arg(FrameTrampoline, &frame, 0, true);
+#else
+    while (running) {
+        frame();
     }
+#endif
 
     glDeleteTextures(1, &font.texture);
     std::free(renderer.quadInstanceArray.instData);

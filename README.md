@@ -21,6 +21,19 @@ make native
 
 Press Esc or close the window to quit. Arrow keys move the grid cursor, Page Up/Page Down jump by 16 rows, Home/End jump to the first/last row, dragging scrolls the grid in both directions, the mouse wheel scrolls vertically, and Shift+wheel scrolls sideways.
 
+## Emscripten build
+
+The web build follows the same setup as `../bowling`: a `Makefile.emscripten` using `em++` with the SDL2 port and WebGL2, a shell page in `wasm/`, and output in `build/emscripten/www`.
+
+Activate the emsdk environment, then build and serve:
+
+```sh
+cd ../emsdk && source ./emsdk_env.sh && cd -
+make -f Makefile.emscripten test
+```
+
+Then open `http://localhost:8000`. The build also produces `build/emscripten/new-tracker.zip`.
+
 ## Requirements
 
 - macOS with Xcode command line tools
